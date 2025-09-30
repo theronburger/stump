@@ -1,6 +1,6 @@
 import type { Media } from '@stump/sdk'
 import clsx from 'clsx'
-import { memo, useCallback, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { Hotkey } from 'react-hotkeys-hook/dist/types'
 import { useMediaMatch, useWindowSize } from 'rooks'
@@ -45,6 +45,7 @@ function PagedReader({ currentPage, media, onPageChange, getPageUrl }: PagedRead
 	const isMobile = useMediaMatch('(max-width: 768px)')
 
 	const pageSetRef = useRef<HTMLDivElement | null>(null)
+	const containerRef = useRef<HTMLDivElement | null>(null)
 
 	const currentSet = useMemo(
 		() => pageSets.find((set) => set.includes(currentPage - 1)) || [currentPage - 1],
@@ -154,8 +155,21 @@ function PagedReader({ currentPage, media, onPageChange, getPageUrl }: PagedRead
 	 */
 	useHotkeys('right, left, space, escape', (_, handler) => hotKeyHandler(handler))
 
+	/**
+	 * Auto-focus the container on mount so keyboard events work in Safari and other browsers
+	 * without requiring the user to click into the reader first
+	 */
+	useEffect(() => {
+		if (containerRef.current) {
+			containerRef.current.focus()
+		}
+	}, [])
+
 	return (
-		<div className="relative flex h-full w-full items-center justify-center">
+		<div
+			ref={containerRef}
+			tabIndex={0}
+			className="relative flex h-full w-full items-center justify-center outline-none">
 			{!showToolBar && tapSidesToNavigate && (
 				<SideBarControl
 					fixed={fixSideNavigation}
