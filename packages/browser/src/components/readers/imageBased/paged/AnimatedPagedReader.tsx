@@ -49,6 +49,7 @@ export default function AnimatedPagedReader({
 
 	const prevRef = useRef<HTMLImageElement>(null)
 	const nextRef = useRef<HTMLImageElement>(null)
+	const containerRef = useRef<HTMLDivElement>(null)
 
 	const x = useMotionValue(0)
 
@@ -192,8 +193,21 @@ export default function AnimatedPagedReader({
 		}
 	})
 
+	/**
+	 * Auto-focus the container on mount so keyboard events work in Safari and other browsers
+	 * without requiring the user to click into the reader first
+	 */
+	useEffect(() => {
+		if (containerRef.current) {
+			containerRef.current.focus()
+		}
+	}, [])
+
 	return (
-		<div className="relative flex h-full w-full items-center justify-center">
+		<div
+			ref={containerRef}
+			tabIndex={0}
+			className="relative flex h-full w-full items-center justify-center outline-none">
 			{imageUrls[0] && (
 				<motion.img
 					ref={prevRef}
